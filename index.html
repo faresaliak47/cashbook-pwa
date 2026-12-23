@@ -4,108 +4,183 @@
 <title>كاش بوك</title>
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="كاش بوك">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>
-*{box-sizing:border-box;font-family:-apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#f4f5f7;color:#222;padding-bottom:96px}
-header{background:#1a5fb4;color:#fff;padding:16px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:21px}
-header select{margin-top:10px;width:100%;padding:12px;border-radius:10px;border:0;font-size:17px;font-weight:700}
-.card{background:#fff;margin:12px;border-radius:14px;padding:14px;box-shadow:0 1px 4px #0001}
-.bal{text-align:center}.bal .n{font-size:36px;font-weight:800}
-.tot{display:flex;gap:10px;margin-top:10px}.tot div{flex:1;border-radius:10px;padding:10px;text-align:center;font-weight:700}
-.tin{background:#e6f6ec;color:#128a43}.tout{background:#fdecec;color:#c62828}
-.tools{display:flex;gap:8px;margin:0 12px}.tools button{flex:1;padding:11px;border:0;border-radius:10px;background:#fff;font-size:15px;font-weight:700;box-shadow:0 1px 4px #0001}
-input,select{width:100%;padding:14px;border-radius:10px;border:1px solid #ddd;font-size:17px;margin:6px 0;background:#fff}
-#amt{font-size:32px;text-align:center;font-weight:800}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.chip{border:1px solid #ccc;background:#fff;border-radius:999px;padding:9px 14px;font-size:15px}
-.chip.on{background:#1a5fb4;color:#fff;border-color:#1a5fb4}
-.day{margin:16px 12px 6px;font-weight:800;color:#555}
-.item{background:#fff;margin:6px 12px;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 3px #0001}
-.item .amt{font-weight:800;font-size:18px}.pos{color:#128a43}.neg{color:#c62828}
-.small{color:#888;font-size:13px}.tag{background:#eef3fb;color:#1a5fb4;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700}
-.del{background:none;border:0;color:#c62828;font-size:18px;padding:4px}
-.bottom{position:fixed;bottom:0;right:0;left:0;display:flex;gap:10px;padding:12px;background:#fff;box-shadow:0 -2px 10px #0002}
-.bottom button{flex:1;border:0;border-radius:12px;padding:17px;font-size:19px;font-weight:800;color:#fff}
-.bin{background:#18a957}.bout{background:#e53935}
-.hidden{display:none}
-</style></head><body>
-<header><h1>كاش بوك</h1><select id="book"></select></header>
+<style>@font-face{font-family:Cairo;font-weight:400;src:url(cairo-400.ttf)}
+@font-face{font-family:Cairo;font-weight:600 700;src:url(cairo-700.ttf)}
+@font-face{font-family:Cairo;font-weight:800;src:url(cairo-800.ttf)}
+*{box-sizing:border-box;font-family:Cairo,-apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--bg:#F5F6F8;--surface:#fff;--navy:#0F1E36;--text:#101828;--muted:#5D6678;--line:#EEF0F3;--border:#E3E6EB;--in:#067647;--out:#C92A2A}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:calc(100px + env(safe-area-inset-bottom));font-feature-settings:"tnum"}
+button{cursor:pointer;color:var(--text)}
+.num{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px}
+.bookpick{display:flex;align-items:center;gap:6px;min-width:0;position:relative}
+.bookpick select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--text);font-size:18px;font-weight:700;height:44px;padding:0 0 0 24px;max-width:100%;text-overflow:ellipsis}
+.bookpick svg{position:absolute;left:0;pointer-events:none}
+.icons{display:flex;gap:4px;flex:none}
+.icon{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
+.search{margin:0 16px 12px}
+.search input{width:100%;height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-size:16px}
+.balance{margin:0 16px;background:var(--navy);color:#fff;border-radius:16px;padding:16px}
+.balance .lbl{color:#B8C2D6;font-size:13px}
+.balance .n{font-size:32px;font-weight:700;line-height:1.4}
+.balance .n small{font-size:14px;color:#B8C2D6;font-weight:400}
+.tot{display:flex;margin-top:8px;padding-top:8px;border-top:1px solid #2A3854}
+.tot>div{flex:1}
+.tot>div+div{border-right:1px solid #2A3854;padding-right:16px}
+.tot .t{font-size:12px;color:#B8C2D6}
+.tot .v{font-size:16px;font-weight:700}
+.tin .v{color:#4ADE80}.tout .v{color:#FF8A8A}
+.day{display:flex;justify-content:space-between;margin:20px 20px 8px;font-size:13px;font-weight:700;color:var(--muted)}
+.group{margin:0 16px;background:var(--surface);border-radius:12px;overflow:hidden}
+.item{width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border:0;background:var(--surface);text-align:right}
+.item+.item{border-top:1px solid var(--line)}
+.item:active{background:var(--line)}
+.item .txt{flex:1;min-width:0}
+.item b,.item .small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item b{font-size:15px;font-weight:700}
+.small{color:var(--muted);font-size:12px}
+.amt{font-weight:700;font-size:16px}
+.pos{color:var(--in)}.neg{color:var(--out)}
+.empty{margin:20px 16px;background:var(--surface);border:1px dashed #d7dce4;border-radius:12px;padding:28px;text-align:center;color:var(--muted)}
+.sheet{position:fixed;inset:auto 0 0 0;max-height:92vh;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #0f1e3326;z-index:20;transform:translateY(105%);visibility:hidden;transition:transform .28s ease,visibility .28s}
+.sheet.open{transform:none;visibility:visible}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--border);margin:6px auto 12px}
+.sheet h2{margin:0;font-size:18px;font-weight:700}
+#runbal{text-align:center}
+#amt{width:100%;direction:ltr;border:0;border-bottom:2px solid var(--border);border-radius:0;padding:8px 0;font-size:32px;font-weight:700;text-align:center;outline:none}
+#amt:focus{border-color:#1a5fb4}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.chip{border:1px solid var(--border);background:var(--bg);border-radius:999px;min-height:40px;padding:6px 14px;font-size:14px;font-weight:600}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sheet input[type=text],.sheet select,.sheet input[type=date]{width:100%;min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;margin-top:10px}
+.save{width:100%;border:0;border-radius:12px;height:52px;font-size:16px;font-weight:700;color:#fff;margin-top:16px}
+.save.in{background:var(--in)}.save.out{background:var(--out)}
+.plain{width:100%;border:0;background:transparent;min-height:48px;font-size:15px;font-weight:700}
+#delBtn{color:var(--out);margin-top:4px}
+.scrim{position:fixed;inset:0;background:#0f1e3355;z-index:15;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.open{opacity:1;pointer-events:auto}
+.bottom{position:fixed;bottom:0;right:0;left:0;display:flex;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.bottom button{flex:1;border:0;border-radius:12px;height:52px;font-size:16px;font-weight:700;color:#fff}
+.bin{background:var(--in)}.bout{background:var(--out)}
+.toast{position:fixed;right:16px;left:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:12;display:flex;justify-content:space-between;align-items:center;padding:4px 16px;border-radius:12px;background:var(--navy);color:#fff;font-size:14px}
+.toast button{border:0;background:transparent;color:#4ADE80;font-size:15px;font-weight:700;min-height:44px;padding:0 8px}
+.hidden{display:none}</style></head><body>
+<header>
+<div class="bookpick"><select id="book" aria-label="الدفتر"></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+<div class="icons">
+<button class="icon" id="searchBtn" aria-label="بحث" onclick="toggleSearch()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+<button class="icon" aria-label="المزيد" onclick="openPanel('menu')"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+</div></header>
+<div class="search hidden" id="searchBox"><input id="q" type="search" placeholder="ابحث في البنود"></div>
 
-<div class="card bal">الرصيد الحالي<div class="n" id="bal">0</div>
-<div class="tot"><div class="tin">إجمالي الوارد<br><span id="ti">0</span></div>
-<div class="tout">إجمالي المصروف<br><span id="to">0</span></div></div></div>
+<div class="balance"><div class="lbl">الرصيد الحالي</div><div class="n"><span class="num" id="bal">0</span> <small>جنيه</small></div>
+<div class="tot"><div class="tin"><div class="t">الوارد</div><div class="v"><span class="num" id="ti">0</span></div></div>
+<div class="tout"><div class="t">المصروف</div><div class="v"><span class="num" id="to">0</span></div></div></div></div>
 
-<div class="tools">
-<button onclick="newBook()">+ دفتر</button>
-<button onclick="toggleForm()">تسجيل سريع</button>
-<button onclick="exportCSV()">تقرير Excel</button>
-</div>
-
-<div class="card hidden" id="form">
-<input id="amt" inputmode="decimal" placeholder="0">
-<div class="chips" id="cats"></div>
-<input id="desc" placeholder="ملحوظة / البيان">
-<select id="mode"><option>كاش</option><option>بنك</option><option>انستاباي</option><option>محفظة</option></select>
-<input id="date" type="date">
-</div>
-
-<div class="card" style="padding:8px 14px"><input id="q" placeholder="ابحث في البنود..." style="border:0;margin:0;padding:8px"></div>
 <div id="list"></div>
 
+<div class="scrim" id="scrim" onclick="closeSheet()"></div>
+<div class="sheet" id="menu"><div class="grab"></div>
+<button class="plain" onclick="closeSheet();newBook()">+ دفتر جديد</button>
+<button class="plain" onclick="closeSheet();exportCSV()">تصدير Excel</button></div>
+<div class="sheet" id="form"><div class="grab"></div><h2 id="sheetTitle">تسجيل وارد</h2>
+<div class="small hidden" id="runbal"></div>
+<input id="amt" inputmode="decimal" placeholder="0" aria-label="المبلغ">
+<div class="chips" id="cats"></div>
+<input type="text" id="desc" placeholder="ملحوظة / البيان">
+<select id="mode"><option>كاش</option><option>بنك</option><option>انستاباي</option><option>محفظة</option></select>
+<input type="date" id="date">
+<button class="save in" id="saveBtn" onclick="saveEntry()">حفظ</button>
+<button class="plain hidden" id="delBtn" onclick="del()">حذف البند</button></div>
+
+<div class="toast hidden" id="toast"><span>اتحذف البند</span><button onclick="undo()">تراجع</button></div>
+
 <div class="bottom">
-<button class="bin" onclick="add(1)">+ وارد</button>
-<button class="bout" onclick="add(-1)">− مصروف</button>
+<button class="bin" onclick="openSheet(1)">+ وارد</button>
+<button class="bout" onclick="openSheet(-1)">− مصروف</button>
 </div>
 <script>
 let S=JSON.parse(localStorage.getItem('cashbook')||'{"books":{"عام":[]},"cur":"عام"}');
 const $=id=>document.getElementById(id);
-$('date').value=new Date().toISOString().slice(0,10);
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+// التاريخ بتوقيت الموبايل (مش UTC)
+function iso(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const CATS=['استلام عهدة','جاز عربية ربع','أوبر','مواصلات','نثريات','سلفة','مرتب','صيانة','أخرى'];
 let cat='';
 function fmt(n){return n.toLocaleString('en-US')}
 function norm(v){return String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[,،\s]/g,'').replace('٫','.')}
 $('amt').addEventListener('input',e=>{let v=norm(e.target.value);if(v===''||v==='.'){e.target.value=v;return}
  let p=v.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');e.target.value=p.join('.')});
-function drawCats(){$('cats').innerHTML=CATS.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="pickCat('${c}')">${c}</button>`).join('')}
-function pickCat(c){cat=(cat===c?'':c);drawCats()}
-function toggleForm(){$('form').classList.toggle('hidden');if(!$('form').classList.contains('hidden'))$('amt').focus()}
+function drawCats(){let list=cat&&!CATS.includes(cat)?[...CATS,cat]:CATS;
+ $('cats').innerHTML=list.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}
+$('cats').onclick=e=>{let c=e.target.dataset.c;if(c===undefined)return;cat=(cat===c?'':c);drawCats()};
+let entryType=1,editing=null,undoData=null,undoTimer;
+function openPanel(id){$(id).classList.add('open');$('scrim').classList.add('open')}
+function resetForm(){$('amt').value='';$('desc').value='';$('mode').value='كاش';$('date').value=iso();cat=''}
+function openSheet(s,i=null){
+ if(editing!==null||i!==null||!$('amt').value)resetForm();
+ editing=i;entryType=s;
+ let r=i===null?null:S.books[S.cur][i];
+ if(r){$('amt').value=fmt(Math.abs(r.amt));$('desc').value=r.desc;$('mode').value=r.mode||'كاش';$('date').value=r.date;cat=r.cat||''}
+ $('sheetTitle').textContent=(r?'تعديل ':'تسجيل ')+(s>0?'وارد':'مصروف');
+ let b=$('saveBtn');b.className='save '+(s>0?'in':'out');b.textContent=r?'حفظ التعديل':s>0?'حفظ الوارد':'حفظ المصروف';
+ $('delBtn').classList.toggle('hidden',!r);$('runbal').classList.toggle('hidden',!r);
+ if(r)$('runbal').innerHTML=`الرصيد بعدها <span class="num">${fmt(running()[i])}</span>`;
+ drawCats();openPanel('form');if(!r)setTimeout(()=>$('amt').focus(),300)}
+function closeSheet(){$('form').classList.remove('open');$('menu').classList.remove('open');$('scrim').classList.remove('open');document.activeElement.blur()}
+function saveEntry(){add(entryType)}
+// ترتيب البنود بالتاريخ، حتى لو بند اتسجل بتاريخ قديم
+function ordered(){let rows=S.books[S.cur]||[];return rows.map((r,i)=>i).sort((a,b)=>rows[a].date.localeCompare(rows[b].date)||a-b)}
+function running(){let rows=S.books[S.cur],run=0,out={};ordered().forEach(i=>{run=round(run+rows[i].amt);out[i]=run});return out}
+function round(n){return Math.round(n*100)/100}
+function signed(n){return (n>0?'+':n<0?'−':'')+fmt(Math.abs(n))}
+function dayName(d){let t=new Date();let y=new Date();y.setDate(y.getDate()-1);
+ let p=d.split('-'),name=+p[2]+' '+MONTHS[p[1]-1]+(+p[0]===t.getFullYear()?'':' '+p[0]);
+ return d===iso(t)?'النهارده، '+name:d===iso(y)?'امبارح، '+name:name}
 function save(){localStorage.setItem('cashbook',JSON.stringify(S));render()}
 function render(){
- $('book').innerHTML=Object.keys(S.books).map(b=>`<option ${b==S.cur?'selected':''}>${b}</option>`).join('');
- let rows=S.books[S.cur]||[],bal=0,ti=0,to=0,q=norm($('q').value||'').toLowerCase();
- rows.forEach(r=>{bal+=r.amt;r.amt>0?ti+=r.amt:to-=r.amt});
- $('bal').textContent=fmt(bal)+' ج';$('ti').textContent=fmt(ti);$('to').textContent=fmt(to);
- let run=0,html='',lastDay='';
- rows.forEach((r,i)=>{run+=r.amt;r._run=run;r._i=i});
- rows.slice().reverse().forEach(r=>{
-  if(q&&!(r.desc+' '+(r.cat||'')).toLowerCase().includes(q))return;
-  if(r.date!==lastDay){html+=`<div class="day">${r.date}</div>`;lastDay=r.date}
-  html+=`<div class="item"><span><b>${r.desc}</b> ${r.cat?`<span class="tag">${r.cat}</span>`:''}
-   <br><span class="small">${r.mode||'كاش'} · الرصيد بعدها ${fmt(r._run)}</span></span>
-   <span style="text-align:left"><span class="amt ${r.amt>0?'pos':'neg'}">${r.amt>0?'+':'−'}${fmt(Math.abs(r.amt))}</span>
-   <button class="del" onclick="del(${r._i})">✕</button></span></div>`});
- $('list').innerHTML=html||'<div class="card" style="text-align:center;color:#888">لسه مفيش بنود. دوس وارد أو مصروف وسجّل أول بند.</div>';
+ $('book').innerHTML=Object.keys(S.books).map(b=>`<option ${b==S.cur?'selected':''}>${esc(b)}</option>`).join('');
+ let rows=S.books[S.cur]||[],ti=0,to=0,q=norm($('q').value||'').toLowerCase();
+ rows.forEach(r=>{r.amt>0?ti+=r.amt:to-=r.amt});
+ $('bal').textContent=(ti-to<0?'−':'')+fmt(Math.abs(round(ti-to)));$('ti').textContent=fmt(round(ti));$('to').textContent=fmt(round(to));
+ let days=new Map();
+ ordered().reverse().forEach(i=>{let r=rows[i];
+  if(q&&!norm(r.desc+' '+(r.cat||'')).toLowerCase().includes(q))return;
+  if(!days.has(r.date))days.set(r.date,[]);days.get(r.date).push(i)});
+ let html='';
+ days.forEach((ids,d)=>{
+  html+=`<div class="day"><span>${esc(dayName(d))}</span><span class="num">${signed(round(ids.reduce((n,i)=>n+rows[i].amt,0)))}</span></div><div class="group">`;
+  ids.forEach(i=>{let r=rows[i],meta=[r.cat!==r.desc?r.cat:'',r.mode||'كاش'].filter(Boolean).join(' · ');
+   html+=`<button class="item" data-i="${i}"><span class="txt"><b>${esc(r.desc)}</b><span class="small">${esc(meta)}</span></span><span class="amt num ${r.amt>0?'pos':'neg'}">${signed(r.amt)}</span></button>`});
+  html+='</div>'});
+ $('list').innerHTML=html||`<div class="empty">${q?'مفيش نتايج للبحث.':'لسه مفيش بنود.<br>دوس وارد أو مصروف وسجّل أول بند.'}</div>`;
 }
+$('list').onclick=e=>{let el=e.target.closest('.item');if(el){let i=+el.dataset.i;openSheet(S.books[S.cur][i].amt>0?1:-1,i)}};
+function toggleSearch(){let h=$('searchBox').classList.toggle('hidden');if(h){$('q').value='';render()}else $('q').focus()}
 $('book').onchange=e=>{S.cur=e.target.value;save()};
 $('q').oninput=render;
 function newBook(){let n=prompt('اسم الدفتر الجديد');if(n&&!S.books[n]){S.books[n]=[];S.cur=n;save()}}
 function add(s){
- if($('form').classList.contains('hidden')){toggleForm();return}
- let a=parseFloat(norm($('amt').value));if(!a)return alert('اكتب المبلغ الأول');
- S.books[S.cur].push({amt:s*a,desc:$('desc').value||cat||(s>0?'وارد':'مصروف'),cat:cat,mode:$('mode').value,date:$('date').value});
- $('amt').value='';$('desc').value='';cat='';drawCats();save();$('amt').focus()}
-function del(i){if(confirm('حذف البند ده؟')){S.books[S.cur].splice(i,1);save()}}
+ let a=Math.abs(parseFloat(norm($('amt').value)));if(!a)return alert('اكتب المبلغ الأول');
+ let row={amt:s*a,desc:$('desc').value.trim()||cat||(s>0?'وارد':'مصروف'),cat:cat,mode:$('mode').value,date:$('date').value||iso()};
+ if(editing===null)S.books[S.cur].push(row);else S.books[S.cur][editing]=row;
+ editing=null;resetForm();save();closeSheet()}
+function del(){
+ undoData={book:S.cur,i:editing,row:S.books[S.cur].splice(editing,1)[0]};
+ editing=null;resetForm();save();closeSheet();
+ $('toast').classList.remove('hidden');clearTimeout(undoTimer);undoTimer=setTimeout(()=>$('toast').classList.add('hidden'),5000)}
+function undo(){if(!undoData)return;S.books[undoData.book].splice(undoData.i,0,undoData.row);undoData=null;$('toast').classList.add('hidden');save()}
 function exportCSV(){
- let rows=S.books[S.cur],bal=0;
+ let rows=ordered().map(i=>S.books[S.cur][i]),bal=0;
  let csv='﻿التاريخ,البيان,الفئة,طريقة الدفع,IN,OUT,الرصيد\n'+rows.map(r=>{bal+=r.amt;
-  return `${r.date},"${r.desc.replaceAll('"','""')}","${r.cat||''}",${r.mode||'كاش'},${r.amt>0?r.amt:''},${r.amt<0?-r.amt:''},${bal}`}).join('\n');
+  return `${r.date},"${String(r.desc).replaceAll('"','""')}","${r.cat||''}",${r.mode||'كاش'},${r.amt>0?r.amt:''},${r.amt<0?-r.amt:''},${bal=round(bal),bal}`}).join('\n');
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
  a.download='كاش-بوك-'+S.cur+'.csv';a.click()}
-drawCats();render();
+resetForm();drawCats();render();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body></html>
