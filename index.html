@@ -89,7 +89,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;min
 <div class="sheet" id="form"><div class="grab"></div><h2 id="sheetTitle">تسجيل وارد</h2>
 <div class="small hidden" id="runbal"></div>
 <input id="amt" inputmode="decimal" placeholder="0" aria-label="المبلغ">
-<div class="chips" id="cats"></div>
 <input type="text" id="desc" placeholder="ملحوظة / البيان" autocomplete="off">
 <div class="chips" id="descs"></div>
 <select id="mode"><option>كاش</option><option>بنك</option><option>انستاباي</option><option>محفظة</option></select>
@@ -116,25 +115,25 @@ function fmt(n){return n.toLocaleString('en-US')}
 function norm(v){return String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[,،\s]/g,'').replace('٫','.')}
 $('amt').addEventListener('input',e=>{let v=norm(e.target.value);if(v===''||v==='.'){e.target.value=v;return}
  let p=v.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');e.target.value=p.join('.')});
-function drawCats(){let list=cat&&!CATS.includes(cat)?[...CATS,cat]:CATS;
- $('cats').innerHTML=list.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}
-$('cats').onclick=e=>{let c=e.target.dataset.c;if(c===undefined)return;cat=(cat===c?'':c);drawCats()};
+function drawCats(){}
 // اقتراحات البيان: آخر ما اتكتب + الأكثر تكراراً، من كل الدفاتر
+const PRESETS=['استلام عهدة','جاز عربية ربع','أوبر','مواصلات','نثريات','سلفة','مرتب','صيانة'];
 function descSuggestions(){
  let freq={},last={};
- Object.values(S.books).forEach(rows=>rows.forEach((r,i)=>{let d=(r.desc||'').trim();if(!d)return;freq[d]=(freq[d]||0)+1;last[d]=Math.max(last[d]||0,Date.parse(r.date)||0)}));
- return Object.keys(freq).sort((a,b)=>(freq[b]-freq[a])||(last[b]-last[a]));
+ Object.values(S.books).forEach(rows=>rows.forEach(r=>{let d=(r.desc||'').trim();if(!d)return;freq[d]=(freq[d]||0)+1;last[d]=Math.max(last[d]||0,Date.parse(r.date)||0)}));
+ let hist=Object.keys(freq).sort((a,b)=>(freq[b]-freq[a])||(last[b]-last[a]));
+ return [...hist,...PRESETS.filter(d=>!hist.includes(d))];
 }
 function drawDescs(){
  let q=$('desc').value.trim();
- let list=descSuggestions().filter(d=>d!==q&&(!q||d.includes(q))).slice(0,8);
+ let list=descSuggestions().filter(d=>d!==q&&(!q||d.includes(q))).slice(0,10);
  $('descs').innerHTML=list.map(d=>`<button class="chip" data-d="${esc(d)}">${esc(d)}</button>`).join('');
  $('descs').style.display=list.length?'flex':'none';
 }
 $('descs').onclick=e=>{let d=e.target.dataset.d;if(d===undefined)return;$('desc').value=d;
  // لو البيان ده اتسجل قبل كده بفئة/طريقة دفع، هاتهم معاه
  let rows=Object.values(S.books).flat().filter(r=>(r.desc||'').trim()===d);
- let r=rows[rows.length-1];if(r){if(r.cat){cat=r.cat;drawCats()}if(r.mode)$('mode').value=r.mode}
+ let r=rows[rows.length-1];if(r&&r.mode)$('mode').value=r.mode
  drawDescs()};
 $('desc').addEventListener('input',drawDescs);
 let entryType=1,editing=null,undoData=null,undoTimer;
@@ -185,7 +184,7 @@ $('q').oninput=render;
 function newBook(){let n=prompt('اسم الدفتر الجديد');if(n&&!S.books[n]){S.books[n]=[];S.cur=n;save()}}
 function add(s){
  let a=Math.abs(parseFloat(norm($('amt').value)));if(!a)return alert('اكتب المبلغ الأول');
- let row={amt:s*a,desc:$('desc').value.trim()||cat||(s>0?'وارد':'مصروف'),cat:cat,mode:$('mode').value,date:$('date').value||iso()};
+ let row={amt:s*a,desc:$('desc').value.trim()||(s>0?'وارد':'مصروف'),cat:'',mode:$('mode').value,date:$('date').value||iso()};
  if(editing===null)S.books[S.cur].push(row);else S.books[S.cur][editing]=row;
  editing=null;resetForm();save();closeSheet()}
 function del(){
