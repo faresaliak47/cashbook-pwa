@@ -8,58 +8,104 @@
 <meta name="apple-mobile-web-app-title" content="كاش بوك">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-*{box-sizing:border-box;font-family:-apple-system,system-ui,sans-serif}
-body{margin:0;background:#111;color:#fff;padding:16px}
-h1{font-size:22px;margin:4px 0 12px}
-.balance{background:#1c1c1e;border-radius:16px;padding:16px;text-align:center}
-.balance b{font-size:34px;display:block}
-.row{display:flex;gap:10px;margin:12px 0}
-button{flex:1;border:0;border-radius:14px;padding:16px;font-size:19px;font-weight:700;color:#fff}
-.in{background:#1a9e4b}.out{background:#d33}.plain{background:#2c2c2e;font-size:16px;padding:13px}
-input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #444;background:#1c1c1e;color:#fff;font-size:19px;margin:6px 0}
-.item{display:flex;justify-content:space-between;background:#1c1c1e;border-radius:12px;padding:12px;margin:8px 0;font-size:16px}
-.pos{color:#35d465}.neg{color:#ff6b6b}.small{color:#aaa;font-size:13px}
-.del{background:none;flex:0;padding:0 4px;color:#ff6b6b;font-size:18px}
+*{box-sizing:border-box;font-family:-apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f4f5f7;color:#222;padding-bottom:96px}
+header{background:#1a5fb4;color:#fff;padding:16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:21px}
+header select{margin-top:10px;width:100%;padding:12px;border-radius:10px;border:0;font-size:17px;font-weight:700}
+.card{background:#fff;margin:12px;border-radius:14px;padding:14px;box-shadow:0 1px 4px #0001}
+.bal{text-align:center}.bal .n{font-size:36px;font-weight:800}
+.tot{display:flex;gap:10px;margin-top:10px}.tot div{flex:1;border-radius:10px;padding:10px;text-align:center;font-weight:700}
+.tin{background:#e6f6ec;color:#128a43}.tout{background:#fdecec;color:#c62828}
+.tools{display:flex;gap:8px;margin:0 12px}.tools button{flex:1;padding:11px;border:0;border-radius:10px;background:#fff;font-size:15px;font-weight:700;box-shadow:0 1px 4px #0001}
+input,select{width:100%;padding:14px;border-radius:10px;border:1px solid #ddd;font-size:17px;margin:6px 0;background:#fff}
+#amt{font-size:32px;text-align:center;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1px solid #ccc;background:#fff;border-radius:999px;padding:9px 14px;font-size:15px}
+.chip.on{background:#1a5fb4;color:#fff;border-color:#1a5fb4}
+.day{margin:16px 12px 6px;font-weight:800;color:#555}
+.item{background:#fff;margin:6px 12px;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 3px #0001}
+.item .amt{font-weight:800;font-size:18px}.pos{color:#128a43}.neg{color:#c62828}
+.small{color:#888;font-size:13px}.tag{background:#eef3fb;color:#1a5fb4;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700}
+.del{background:none;border:0;color:#c62828;font-size:18px;padding:4px}
+.bottom{position:fixed;bottom:0;right:0;left:0;display:flex;gap:10px;padding:12px;background:#fff;box-shadow:0 -2px 10px #0002}
+.bottom button{flex:1;border:0;border-radius:12px;padding:17px;font-size:19px;font-weight:800;color:#fff}
+.bin{background:#18a957}.bout{background:#e53935}
+.hidden{display:none}
 </style></head><body>
-<h1>كاش بوك أوفلاين</h1>
-<select id="book"></select>
-<div class="row"><button class="plain" onclick="newBook()">+ دفتر جديد</button>
-<button class="plain" onclick="exportCSV()">تصدير Excel</button></div>
-<div class="balance">الرصيد<b id="bal">0</b><span class="small" id="tot"></span></div>
-<input id="amt" inputmode="decimal" placeholder="المبلغ">
-<input id="desc" placeholder="البيان">
+<header><h1>كاش بوك</h1><select id="book"></select></header>
+
+<div class="card bal">الرصيد الحالي<div class="n" id="bal">0</div>
+<div class="tot"><div class="tin">إجمالي الوارد<br><span id="ti">0</span></div>
+<div class="tout">إجمالي المصروف<br><span id="to">0</span></div></div></div>
+
+<div class="tools">
+<button onclick="newBook()">+ دفتر</button>
+<button onclick="toggleForm()">تسجيل سريع</button>
+<button onclick="exportCSV()">تقرير Excel</button>
+</div>
+
+<div class="card hidden" id="form">
+<input id="amt" inputmode="decimal" placeholder="0">
+<div class="chips" id="cats"></div>
+<input id="desc" placeholder="ملحوظة / البيان">
+<select id="mode"><option>كاش</option><option>بنك</option><option>انستاباي</option><option>محفظة</option></select>
 <input id="date" type="date">
-<div class="row"><button class="in" onclick="add(1)">وارد +</button>
-<button class="out" onclick="add(-1)">مصروف −</button></div>
+</div>
+
+<div class="card" style="padding:8px 14px"><input id="q" placeholder="ابحث في البنود..." style="border:0;margin:0;padding:8px"></div>
 <div id="list"></div>
+
+<div class="bottom">
+<button class="bin" onclick="add(1)">+ وارد</button>
+<button class="bout" onclick="add(-1)">− مصروف</button>
+</div>
 <script>
 let S=JSON.parse(localStorage.getItem('cashbook')||'{"books":{"عام":[]},"cur":"عام"}');
 const $=id=>document.getElementById(id);
 $('date').value=new Date().toISOString().slice(0,10);
-function save(){localStorage.setItem('cashbook',JSON.stringify(S));render()}
+const CATS=['استلام عهدة','جاز عربية ربع','أوبر','مواصلات','نثريات','سلفة','مرتب','صيانة','أخرى'];
+let cat='';
 function fmt(n){return n.toLocaleString('en-US')}
+function norm(v){return String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[,،\s]/g,'').replace('٫','.')}
+$('amt').addEventListener('input',e=>{let v=norm(e.target.value);if(v===''||v==='.'){e.target.value=v;return}
+ let p=v.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');e.target.value=p.join('.')});
+function drawCats(){$('cats').innerHTML=CATS.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="pickCat('${c}')">${c}</button>`).join('')}
+function pickCat(c){cat=(cat===c?'':c);drawCats()}
+function toggleForm(){$('form').classList.toggle('hidden');if(!$('form').classList.contains('hidden'))$('amt').focus()}
+function save(){localStorage.setItem('cashbook',JSON.stringify(S));render()}
 function render(){
  $('book').innerHTML=Object.keys(S.books).map(b=>`<option ${b==S.cur?'selected':''}>${b}</option>`).join('');
- let rows=S.books[S.cur]||[],bal=0,ti=0,to=0;
- $('list').innerHTML=rows.slice().reverse().map((r,i)=>{
-   let idx=rows.length-1-i;return `<div class="item"><span>${r.desc}<br><span class="small">${r.date}</span></span>
-   <span class="${r.amt>0?'pos':'neg'}">${r.amt>0?'+':'−'}${fmt(Math.abs(r.amt))}
-   <button class="del" onclick="del(${idx})">✕</button></span></div>`}).join('');
+ let rows=S.books[S.cur]||[],bal=0,ti=0,to=0,q=norm($('q').value||'').toLowerCase();
  rows.forEach(r=>{bal+=r.amt;r.amt>0?ti+=r.amt:to-=r.amt});
- $('bal').textContent=fmt(bal)+' ج';
- $('tot').textContent=`وارد ${fmt(ti)} · مصروف ${fmt(to)}`;
+ $('bal').textContent=fmt(bal)+' ج';$('ti').textContent=fmt(ti);$('to').textContent=fmt(to);
+ let run=0,html='',lastDay='';
+ rows.forEach((r,i)=>{run+=r.amt;r._run=run;r._i=i});
+ rows.slice().reverse().forEach(r=>{
+  if(q&&!(r.desc+' '+(r.cat||'')).toLowerCase().includes(q))return;
+  if(r.date!==lastDay){html+=`<div class="day">${r.date}</div>`;lastDay=r.date}
+  html+=`<div class="item"><span><b>${r.desc}</b> ${r.cat?`<span class="tag">${r.cat}</span>`:''}
+   <br><span class="small">${r.mode||'كاش'} · الرصيد بعدها ${fmt(r._run)}</span></span>
+   <span style="text-align:left"><span class="amt ${r.amt>0?'pos':'neg'}">${r.amt>0?'+':'−'}${fmt(Math.abs(r.amt))}</span>
+   <button class="del" onclick="del(${r._i})">✕</button></span></div>`});
+ $('list').innerHTML=html||'<div class="card" style="text-align:center;color:#888">لسه مفيش بنود. دوس وارد أو مصروف وسجّل أول بند.</div>';
 }
 $('book').onchange=e=>{S.cur=e.target.value;save()};
-function newBook(){let n=prompt('اسم الدفتر');if(n&&!S.books[n]){S.books[n]=[];S.cur=n;save()}}
-function add(s){let a=parseFloat($('amt').value);if(!a)return alert('اكتب المبلغ');
- S.books[S.cur].push({amt:s*a,desc:$('desc').value||(s>0?'وارد':'مصروف'),date:$('date').value});
- $('amt').value='';$('desc').value='';save();$('amt').focus()}
-function del(i){if(confirm('حذف البند؟')){S.books[S.cur].splice(i,1);save()}}
+$('q').oninput=render;
+function newBook(){let n=prompt('اسم الدفتر الجديد');if(n&&!S.books[n]){S.books[n]=[];S.cur=n;save()}}
+function add(s){
+ if($('form').classList.contains('hidden')){toggleForm();return}
+ let a=parseFloat(norm($('amt').value));if(!a)return alert('اكتب المبلغ الأول');
+ S.books[S.cur].push({amt:s*a,desc:$('desc').value||cat||(s>0?'وارد':'مصروف'),cat:cat,mode:$('mode').value,date:$('date').value});
+ $('amt').value='';$('desc').value='';cat='';drawCats();save();$('amt').focus()}
+function del(i){if(confirm('حذف البند ده؟')){S.books[S.cur].splice(i,1);save()}}
 function exportCSV(){
  let rows=S.books[S.cur],bal=0;
- let csv='﻿التاريخ,البيان,IN,OUT,الرصيد\n'+rows.map(r=>{bal+=r.amt;
-  return `${r.date},"${r.desc.replaceAll('"','""')}",${r.amt>0?r.amt:''},${r.amt<0?-r.amt:''},${bal}`}).join('\n');
+ let csv='﻿التاريخ,البيان,الفئة,طريقة الدفع,IN,OUT,الرصيد\n'+rows.map(r=>{bal+=r.amt;
+  return `${r.date},"${r.desc.replaceAll('"','""')}","${r.cat||''}",${r.mode||'كاش'},${r.amt>0?r.amt:''},${r.amt<0?-r.amt:''},${bal}`}).join('\n');
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
  a.download='كاش-بوك-'+S.cur+'.csv';a.click()}
-render();
-</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
+drawCats();render();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body></html>
