@@ -90,7 +90,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;min
 <div class="small hidden" id="runbal"></div>
 <input id="amt" inputmode="decimal" placeholder="0" aria-label="المبلغ">
 <div class="chips" id="cats"></div>
-<input type="text" id="desc" placeholder="ملحوظة / البيان">
+<input type="text" id="desc" placeholder="ملحوظة / البيان" autocomplete="off">
+<div class="chips" id="descs"></div>
 <select id="mode"><option>كاش</option><option>بنك</option><option>انستاباي</option><option>محفظة</option></select>
 <input type="date" id="date">
 <button class="save in" id="saveBtn" onclick="saveEntry()">حفظ</button>
@@ -118,6 +119,24 @@ $('amt').addEventListener('input',e=>{let v=norm(e.target.value);if(v===''||v===
 function drawCats(){let list=cat&&!CATS.includes(cat)?[...CATS,cat]:CATS;
  $('cats').innerHTML=list.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}
 $('cats').onclick=e=>{let c=e.target.dataset.c;if(c===undefined)return;cat=(cat===c?'':c);drawCats()};
+// اقتراحات البيان: آخر ما اتكتب + الأكثر تكراراً، من كل الدفاتر
+function descSuggestions(){
+ let freq={},last={};
+ Object.values(S.books).forEach(rows=>rows.forEach((r,i)=>{let d=(r.desc||'').trim();if(!d)return;freq[d]=(freq[d]||0)+1;last[d]=Math.max(last[d]||0,Date.parse(r.date)||0)}));
+ return Object.keys(freq).sort((a,b)=>(freq[b]-freq[a])||(last[b]-last[a]));
+}
+function drawDescs(){
+ let q=$('desc').value.trim();
+ let list=descSuggestions().filter(d=>d!==q&&(!q||d.includes(q))).slice(0,8);
+ $('descs').innerHTML=list.map(d=>`<button class="chip" data-d="${esc(d)}">${esc(d)}</button>`).join('');
+ $('descs').style.display=list.length?'flex':'none';
+}
+$('descs').onclick=e=>{let d=e.target.dataset.d;if(d===undefined)return;$('desc').value=d;
+ // لو البيان ده اتسجل قبل كده بفئة/طريقة دفع، هاتهم معاه
+ let rows=Object.values(S.books).flat().filter(r=>(r.desc||'').trim()===d);
+ let r=rows[rows.length-1];if(r){if(r.cat){cat=r.cat;drawCats()}if(r.mode)$('mode').value=r.mode}
+ drawDescs()};
+$('desc').addEventListener('input',drawDescs);
 let entryType=1,editing=null,undoData=null,undoTimer;
 function openPanel(id){$(id).classList.add('open');$('scrim').classList.add('open')}
 function resetForm(){$('amt').value='';$('desc').value='';$('mode').value='كاش';$('date').value=iso();cat=''}
@@ -130,7 +149,7 @@ function openSheet(s,i=null){
  let b=$('saveBtn');b.className='save '+(s>0?'in':'out');b.textContent=r?'حفظ التعديل':s>0?'حفظ الوارد':'حفظ المصروف';
  $('delBtn').classList.toggle('hidden',!r);$('runbal').classList.toggle('hidden',!r);
  if(r)$('runbal').innerHTML=`الرصيد بعدها <span class="num">${fmt(running()[i])}</span>`;
- drawCats();openPanel('form');if(!r)setTimeout(()=>$('amt').focus(),300)}
+ drawCats();drawDescs();openPanel('form');if(!r)setTimeout(()=>$('amt').focus(),300)}
 function closeSheet(){$('form').classList.remove('open');$('menu').classList.remove('open');$('scrim').classList.remove('open');document.activeElement.blur()}
 function saveEntry(){add(entryType)}
 // ترتيب البنود بالتاريخ، حتى لو بند اتسجل بتاريخ قديم
