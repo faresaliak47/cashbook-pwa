@@ -120,9 +120,10 @@ function drawCats(){}
 const PRESETS=['استلام عهدة','جاز عربية ربع','أوبر','مواصلات','نثريات','سلفة','مرتب','صيانة'];
 function descSuggestions(){
  let freq={},last={};
- Object.values(S.books).forEach(rows=>rows.forEach(r=>{let d=(r.desc||'').trim();if(!d)return;freq[d]=(freq[d]||0)+1;last[d]=Math.max(last[d]||0,Date.parse(r.date)||0)}));
+ (S.books[S.cur]||[]).forEach(r=>{let d=(r.desc||'').trim();if(!d)return;freq[d]=(freq[d]||0)+1;last[d]=Math.max(last[d]||0,Date.parse(r.date)||0)});
  let hist=Object.keys(freq).sort((a,b)=>(freq[b]-freq[a])||(last[b]-last[a]));
- return [...hist,...PRESETS.filter(d=>!hist.includes(d))];
+ // دفتر جديد لسه فاضي: اختيارات جاهزة للبداية، وبعد كده على حسب دفتره هو
+ return hist.length?hist:PRESETS;
 }
 function drawDescs(){
  let q=$('desc').value.trim();
@@ -132,7 +133,7 @@ function drawDescs(){
 }
 $('descs').onclick=e=>{let d=e.target.dataset.d;if(d===undefined)return;$('desc').value=d;
  // لو البيان ده اتسجل قبل كده بفئة/طريقة دفع، هاتهم معاه
- let rows=Object.values(S.books).flat().filter(r=>(r.desc||'').trim()===d);
+ let rows=(S.books[S.cur]||[]).filter(r=>(r.desc||'').trim()===d);
  let r=rows[rows.length-1];if(r&&r.mode)$('mode').value=r.mode
  drawDescs()};
 $('desc').addEventListener('input',drawDescs);
