@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كاش بوك</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="كاش بوك">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;font-family:-apple-system,system-ui,sans-serif}
+body{margin:0;background:#111;color:#fff;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+.balance{background:#1c1c1e;border-radius:16px;padding:16px;text-align:center}
+.balance b{font-size:34px;display:block}
+.row{display:flex;gap:10px;margin:12px 0}
+button{flex:1;border:0;border-radius:14px;padding:16px;font-size:19px;font-weight:700;color:#fff}
+.in{background:#1a9e4b}.out{background:#d33}.plain{background:#2c2c2e;font-size:16px;padding:13px}
+input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #444;background:#1c1c1e;color:#fff;font-size:19px;margin:6px 0}
+.item{display:flex;justify-content:space-between;background:#1c1c1e;border-radius:12px;padding:12px;margin:8px 0;font-size:16px}
+.pos{color:#35d465}.neg{color:#ff6b6b}.small{color:#aaa;font-size:13px}
+.del{background:none;flex:0;padding:0 4px;color:#ff6b6b;font-size:18px}
+</style></head><body>
+<h1>كاش بوك أوفلاين</h1>
+<select id="book"></select>
+<div class="row"><button class="plain" onclick="newBook()">+ دفتر جديد</button>
+<button class="plain" onclick="exportCSV()">تصدير Excel</button></div>
+<div class="balance">الرصيد<b id="bal">0</b><span class="small" id="tot"></span></div>
+<input id="amt" inputmode="decimal" placeholder="المبلغ">
+<input id="desc" placeholder="البيان">
+<input id="date" type="date">
+<div class="row"><button class="in" onclick="add(1)">وارد +</button>
+<button class="out" onclick="add(-1)">مصروف −</button></div>
+<div id="list"></div>
+<script>
+let S=JSON.parse(localStorage.getItem('cashbook')||'{"books":{"عام":[]},"cur":"عام"}');
+const $=id=>document.getElementById(id);
+$('date').value=new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem('cashbook',JSON.stringify(S));render()}
+function fmt(n){return n.toLocaleString('en-US')}
+function render(){
+ $('book').innerHTML=Object.keys(S.books).map(b=>`<option ${b==S.cur?'selected':''}>${b}</option>`).join('');
+ let rows=S.books[S.cur]||[],bal=0,ti=0,to=0;
+ $('list').innerHTML=rows.slice().reverse().map((r,i)=>{
+   let idx=rows.length-1-i;return `<div class="item"><span>${r.desc}<br><span class="small">${r.date}</span></span>
+   <span class="${r.amt>0?'pos':'neg'}">${r.amt>0?'+':'−'}${fmt(Math.abs(r.amt))}
+   <button class="del" onclick="del(${idx})">✕</button></span></div>`}).join('');
+ rows.forEach(r=>{bal+=r.amt;r.amt>0?ti+=r.amt:to-=r.amt});
+ $('bal').textContent=fmt(bal)+' ج';
+ $('tot').textContent=`وارد ${fmt(ti)} · مصروف ${fmt(to)}`;
+}
+$('book').onchange=e=>{S.cur=e.target.value;save()};
+function newBook(){let n=prompt('اسم الدفتر');if(n&&!S.books[n]){S.books[n]=[];S.cur=n;save()}}
+function add(s){let a=parseFloat($('amt').value);if(!a)return alert('اكتب المبلغ');
+ S.books[S.cur].push({amt:s*a,desc:$('desc').value||(s>0?'وارد':'مصروف'),date:$('date').value});
+ $('amt').value='';$('desc').value='';save();$('amt').focus()}
+function del(i){if(confirm('حذف البند؟')){S.books[S.cur].splice(i,1);save()}}
+function exportCSV(){
+ let rows=S.books[S.cur],bal=0;
+ let csv='﻿التاريخ,البيان,IN,OUT,الرصيد\n'+rows.map(r=>{bal+=r.amt;
+  return `${r.date},"${r.desc.replaceAll('"','""')}",${r.amt>0?r.amt:''},${r.amt<0?-r.amt:''},${bal}`}).join('\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='كاش-بوك-'+S.cur+'.csv';a.click()}
+render();
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
